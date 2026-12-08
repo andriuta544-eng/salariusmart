@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SalariuSmart" />
+  <title>SalariuSmart — Planificator Clar de Salariu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="range"] {
+      accent-color: #10b981;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-200/70">
+  <!-- Mobile App Container -->
+  <div class="w-full max-w-md min-h-screen bg-slate-50 shadow-2xl flex flex-col relative pb-24">
+
+    <!-- TOP BAR: App Name + Language Switcher -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-base shadow-sm">
+          S
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight text-slate-900 leading-none">SalariuSmart</h1>
+          <p id="header-subtitle" class="text-[11px] font-medium text-slate-500 mt-0.5">Bugetul tău clar</p>
+        </div>
+      </div>
+
+      <!-- Language Toggle RO | RU | EN -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+        <button type="button" onclick="setLanguage('ro')" id="lang-ro" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">RO</button>
+        <button type="button" onclick="setLanguage('ru')" id="lang-ru" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">RU</button>
+        <button type="button" onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">EN</button>
+      </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-xl transition-all"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: AZI / ACASĂ (HOME)                                 -->
+      <!-- ========================================================= -->
+      <section id="view-home" class="space-y-4">
+
+        <!-- HERO CARD: Daily Safe-to-Spend & Remaining Budget -->
+        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+            <span id="lbl-daily-title" class="font-semibold uppercase tracking-wider text-emerald-300">Poți cheltui azi</span>
+            <span id="badge-days-left" class="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-semibold">30 zile</span>
+          </div>
+
+          <div class="flex items-baseline gap-2 my-1">
+            <span id="val-daily-budget" class="text-4xl font-black tracking-tight text-white">0</span>
+            <span id="val-daily-curr" class="text-lg font-bold text-emerald-300">MDL</span>
+          </div>
+
+          <!-- Transparent formula breakdown -->
+          <div id="val-formula-text" class="text-[11px] text-emerald-200/90 font-medium bg-white/5 rounded-xl px-3 py-1.5 inline-block mb-3">
+            0 MDL ÷ 30 zile = 0 MDL/zi
+          </div>
+
+          <!-- Summary Pills inside Hero -->
+          <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/10">
+            <div class="bg-white/5 rounded-2xl p-3">
+              <div id="lbl-remaining-total" class="text-[11px] text-slate-300 font-medium">Rămas de cheltuit</div>
+              <div id="val-remaining-total" class="text-base font-extrabold text-white mt-0.5">0 MDL</div>
+            </div>
+            <div class="bg-white/5 rounded-2xl p-3">
+              <div id="lbl-spent-today" class="text-[11px] text-slate-300 font-medium">Cheltuit azi</div>
+              <div id="val-spent-today" class="text-base font-extrabold text-amber-300 mt-0.5">0 MDL</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTEXTUAL SAVINGS DEAL BANNER -->
+        <div id="home-deal-banner" onclick="switchTab('deals')" class="cursor-pointer rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/90 p-3.5 flex items-center justify-between gap-3 shadow-xs hover:border-emerald-400 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+              🏷️
+            </div>
+            <div class="min-w-0">
+              <div id="home-deal-tag" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Ofertă recomandată</div>
+              <div id="home-deal-title" class="text-xs font-extrabold text-slate-900 truncate">-15% la coșul săptămânal</div>
+              <div id="home-deal-sub" class="text-[11px] text-slate-600 truncate">Economisești ~120 MDL</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1.5 rounded-xl bg-white text-emerald-700 font-extrabold text-[11px] border border-emerald-200 shrink-0">
+            Vezi →
+          </span>
+        </div>
+
+        <!-- SALARY BREAKDOWN BAR (Visual Clarity) -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="lbl-salary-map" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Cum s-a împărțit salariul</h2>
+            <span id="val-total-salary-badge" class="text-xs font-extrabold text-slate-900">0 MDL</span>
+          </div>
+
+          <!-- Stacked Progress Bar -->
+          <div id="salary-stacked-bar" class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex"></div>
+
+          <!-- 4 Clear Legend Items -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
+              <span class="flex items-center gap-1.5 text-slate-600 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span id="leg-housing">Chirie & Rate</span>
+              </span>
+              <span id="val-leg-housing" class="font-bold text-slate-900">0</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
+              <span class="flex items-center gap-1.5 text-slate-600 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                <span id="leg-extras">Obligatorii</span>
+              </span>
+              <span id="val-leg-extras" class="font-bold text-slate-900">0</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
+              <span class="flex items-center gap-1.5 text-slate-600 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span id="leg-savings">Economii</span>
+              </span>
+              <span id="val-leg-savings" class="font-bold text-emerald-700">0</span>
+            </div>
+            <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
+              <span class="flex items-center gap-1.5 text-slate-600 font-medium">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                <span id="leg-spendable">De cheltuit</span>
+              </span>
+              <span id="val-leg-spendable" class="font-bold text-sky-700">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 SPENDING DOMAINS (Clear available amounts + 1-tap Add) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 id="lbl-domains-title" class="text-sm font-extrabold text-slate-900">Domenii de cheltuieli</h2>
+            <button type="button" onclick="switchTab('plan')" id="btn-edit-plan-link" class="text-xs font-bold text-emerald-700 hover:underline">
+              Modifică planul →
+            </button>
+          </div>
+
+          <div id="domains-cards-container" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+        <!-- FIXED BILLS CHECKLIST (Rent, Credit, Subscriptions) -->
+        <div id="fixed-bills-card" class="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 id="lbl-bills-title" class="text-sm font-extrabold text-slate-900">Plăți fixe ale lunii</h2>
+              <p id="lbl-bills-sub" class="text-[11px] text-slate-500">Bifează pe măsură ce le achiți</p>
+            </div>
+            <span id="val-bills-progress" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0/0</span>
+          </div>
+          <div id="bills-checklist" class="divide-y divide-slate-100"></div>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: PLANUL MEU (GUIDED SALARY & BUDGET PLANNER)        -->
+      <!-- ========================================================= -->
+      <section id="view-plan" class="hidden space-y-4">
+
+        <!-- STEP 1: SALARY & CALCULATION PERIOD -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="lbl-s1-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">
+              1. VENITUL TĂU LUNAR
+            </span>
+            <button type="button" onclick="resetDemoData()" id="btn-reset-demo" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600">
+              Reset
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label id="lbl-salary-input" class="block text-xs font-bold text-slate-700 mb-1.5">Salariul sau venitul primit</label>
+              <div class="flex gap-2">
+                <input type="number" id="salaryInput" inputmode="decimal" placeholder="15000"
+                  oninput="onSalaryChange()"
+                  class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-black text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white" />
+                <select id="mainCurrencySelect" onchange="onCurrencyChange()"
+                  class="px-3.5 py-3 rounded-2xl bg-slate-100 border border-slate-200 text-sm font-extrabold text-slate-800 focus:outline-none">
+                  <option value="MDL">MDL</option>
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                  <option value="RON">RON</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Period Mode Selector -->
+            <div>
+              <label id="lbl-period-mode" class="block text-xs font-bold text-slate-700 mb-1.5">Pe câte zile împărțim bugetul?</label>
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+                <button type="button" id="pm-30days" onclick="setPeriodMode('30days')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition">
+                  30 zile
+                </button>
+                <button type="button" id="pm-endmonth" onclick="setPeriodMode('endmonth')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition">
+                  Final de lună
+                </button>
+                <button type="button" id="pm-payday" onclick="setPeriodMode('payday')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition">
+                  Data salariului
+                </button>
+              </div>
+
+              <!-- Optional Date Picker when 'Data salariului' is chosen -->
+              <div id="paydayDatePickerWrap" class="hidden mt-2.5">
+                <label id="lbl-next-payday" class="block text-[11px] font-bold text-slate-600 mb-1">Alege data următorului salariu:</label>
+                <input type="date" id="nextPaydayInput" onchange="onPaydayChange()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500" />
+              </div>
+
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl">
+                <span id="lbl-calc-days-info">Zile active pentru calcul:</span>
+                <span id="planPeriodDaysBadge" class="font-extrabold text-emerald-700">30 zile</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: RENT OR CREDIT INSTALLMENT (YES / NO) -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="lbl-s2-badge" class="inline-block px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-extrabold mb-1">
+                2. CHIRIE SAU RATĂ CREDIT
+              </span>
+              <h2 id="lbl-s2-title" class="text-base font-extrabold text-slate-900">Ai chirie sau rată la credit?</h2>
+              <p id="lbl-s2-desc" class="text-xs text-slate-500">Se scad primele din salariu ca să fii sigur că sunt acoperite.</p>
+            </div>
+
+            <button type="button" id="toggleHousingBtn" onclick="toggleHasHousing()"
+              class="shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border">
+              DA
+            </button>
+          </div>
+
+          <div id="housingSectionBody" class="space-y-3 pt-1">
+            <!-- Add Housing / Loan Form with Dropdown Selector -->
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2">
+              <select id="housingTypeSelect" onchange="onHousingTypeChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-amber-500">
+              </select>
+              <input type="text" id="housingCustomNameInput" placeholder="Scrie denumirea..."
+                class="hidden w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500" />
+              <div class="flex gap-2">
+                <input type="number" id="housingAmountInput" inputmode="decimal" placeholder="Suma (ex: 300)"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-extrabold text-slate-900 focus:outline-none focus:border-amber-500" />
+                <select id="housingCurrencySelect" class="px-2.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800">
+                  <option value="EUR">EUR</option>
+                  <option value="MDL">MDL</option>
+                  <option value="USD">USD</option>
+                  <option value="RON">RON</option>
+                </select>
+                <button type="button" onclick="addHousingItem()" id="btn-add-housing" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+                  + Adaugă
+                </button>
+              </div>
+            </div>
+
+            <!-- Added Rent/Loan Items -->
+            <div id="housingItemsList" class="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden"></div>
+          </div>
+        </div>
+
+        <!-- STEP 3: OTHER OBLIGATORY EXPENSES / SUBSCRIPTIONS (YES / NO) -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="lbl-s3-badge" class="inline-block px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold mb-1">
+                3. ALTE CHELTUIELI OBLIGATORII
+              </span>
+              <h2 id="lbl-s3-title" class="text-base font-extrabold text-slate-900">Abonamente, utilități sau cursuri?</h2>
+              <p id="lbl-s3-desc" class="text-xs text-slate-500">Sală, cursuri, internet, facturi comunale sau grădiniță.</p>
+            </div>
+
+            <button type="button" id="toggleExtrasBtn" onclick="toggleHasExtras()"
+              class="shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border">
+              DA
+            </button>
+          </div>
+
+          <div id="extrasSectionBody" class="space-y-3 pt-1">
+            <!-- Add Additional Expense Form with Dropdown Selector -->
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2">
+              <select id="extraNeedTypeSelect" onchange="onExtraTypeChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-indigo-500">
+              </select>
+              <input type="text" id="extraNeedCustomNameInput" placeholder="Scrie denumirea..."
+                class="hidden w-full px-3.5 py-2.5 rounded-xl bg-white border border-indigo-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500" />
+              <div class="flex gap-2">
+                <input type="number" id="extraNeedAmountInput" inputmode="decimal" placeholder="Suma (ex: 800)"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-extrabold text-slate-900 focus:outline-none focus:border-indigo-500" />
+                <select id="extraNeedCurrencySelect" class="px-2.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800">
+                  <option value="MDL">MDL</option>
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                  <option value="RON">RON</option>
+                </select>
+                <button type="button" onclick="addExtraNeedItem()" id="btn-add-extra-need" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs transition">
+                  + Adaugă
+                </button>
+              </div>
+            </div>
+
+            <!-- List of Additional Needs -->
+            <div id="extraNeedsList" class="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden"></div>
+          </div>
+        </div>
+
+        <!-- INTERMEDIATE SUBTOTAL BANNER -->
+        <div class="rounded-3xl bg-slate-900 text-white p-4 flex items-center justify-between shadow-md">
+          <div>
+            <div id="lbl-after-bills" class="text-xs text-slate-400 font-medium">Rămas după chirie, rate și obligații</div>
+            <div id="val-after-bills-sub" class="text-[11px] text-slate-400 mt-0.5">0 - 0 = 0</div>
+          </div>
+          <div id="val-after-bills" class="text-xl font-black text-emerald-400">0 MDL</div>
+        </div>
+
+        <!-- STEP 4: MONTHLY SAVINGS GOAL (YES / NO) -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="lbl-s4-badge" class="inline-block px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold mb-1">
+                4. ECONOMII LA SFÂRȘIT DE LUNĂ
+              </span>
+              <h2 id="lbl-s4-title" class="text-base font-extrabold text-slate-900">Vrei să pui bani deoparte?</h2>
+              <p id="lbl-s4-desc" class="text-xs text-slate-500">Suma economisită se protejează automat din bugetul zilnic.</p>
+            </div>
+
+            <button type="button" id="toggleSavingsBtn" onclick="toggleWantsSavings()"
+              class="shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border">
+              DA
+            </button>
+          </div>
+
+          <div id="savingsSectionBody" class="space-y-3 pt-1">
+            <!-- Mode: Percent or Fixed -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+              <button type="button" id="sav-mode-percent" onclick="setSavingsMode('percent')" class="py-1.5 rounded-lg text-xs font-bold transition">
+                Procent (%)
+              </button>
+              <button type="button" id="sav-mode-fixed" onclick="setSavingsMode('fixed')" class="py-1.5 rounded-lg text-xs font-bold transition">
+                Sumă fixă
+              </button>
+            </div>
+
+            <!-- Percent Slider -->
+            <div id="savingsPercentBox" class="space-y-2">
+              <div class="flex justify-between text-xs font-bold">
+                <span id="lbl-sav-pct" class="text-slate-600">Procent economisit din suma rămasă:</span>
+                <span id="val-sav-pct" class="text-emerald-700 font-black">15%</span>
+              </div>
+              <input type="range" id="savingsPercentRange" min="5" max="60" step="5" value="15" oninput="onSavingsPercentChange()" class="w-full" />
+            </div>
+
+            <!-- Fixed Input -->
+            <div id="savingsFixedBox" class="hidden">
+              <input type="number" id="savingsFixedInput" inputmode="decimal" placeholder="Ex: 2000" oninput="onSavingsFixedChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-extrabold text-slate-900" />
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3 flex items-center justify-between text-xs">
+              <span id="lbl-sav-result" class="font-semibold text-emerald-900">Economii planificate + din oferte:</span>
+              <span id="val-sav-result" class="text-sm font-black text-emerald-700">0 MDL</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: DISTRIBUTION ACROSS 4 SPENDING DOMAINS -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span id="lbl-s5-badge" class="inline-block px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] font-extrabold mb-1">
+                5. ÎMPĂRȚIRE PE DOMENII
+              </span>
+              <h2 id="lbl-s5-title" class="text-base font-extrabold text-slate-900">Cum împarți banii de cheltuieli?</h2>
+            </div>
+            <div class="text-right">
+              <div id="lbl-net-spendable" class="text-[11px] text-slate-500">Total de cheltuit</div>
+              <div id="val-net-spendable" class="text-sm font-black text-sky-700">0 MDL</div>
+            </div>
+          </div>
+
+          <div id="domain-sliders-list" class="space-y-3.5"></div>
+
+          <button type="button" onclick="switchTab('home')" id="btn-apply-plan"
+            class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md transition">
+            Vezi bugetul meu zilnic →
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: OFERTE & ECONOMII (DEALS & SAVINGS BOOSTER)        -->
+      <!-- ========================================================= -->
+      <section id="view-deals" class="hidden space-y-4">
+
+        <!-- SAVINGS PIGGY BANK CARD -->
+        <div class="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div id="lbl-deals-piggy-title" class="text-xs font-extrabold uppercase tracking-wider text-emerald-100">
+                Total economii luna aceasta
+              </div>
+              <div id="val-deals-total-savings" class="text-3xl font-black mt-1">0 MDL</div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">
+              🐷
+            </div>
+          </div>
+          <p id="lbl-deals-piggy-sub" class="text-xs text-emerald-50">
+            Include economiile din plan + reducerile folosite la cumpărături.
+          </p>
+
+          <!-- Manual "I saved money at a store" mini form -->
+          <div class="bg-white/10 rounded-2xl p-3 space-y-2">
+            <div id="lbl-custom-deal-title" class="text-[11px] font-bold text-white">
+              Ai prins o reducere la magazin? Adaug-o în pușculiță:
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="customDealNoteInput" placeholder="Ex: Reducere supermarket"
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white text-slate-900 text-xs font-semibold focus:outline-none" />
+              <input type="number" id="customDealAmtInput" inputmode="decimal" placeholder="50"
+                class="w-20 px-3 py-2 rounded-xl bg-white text-slate-900 text-xs font-extrabold focus:outline-none" />
+              <button type="button" onclick="addCustomSavedMoney()" id="btn-add-custom-saved"
+                class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800 transition shrink-0">
+                + Salvează
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOMAIN FILTER PILLS -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="deals-filter-pills"></div>
+
+        <!-- OFFERS LIST -->
+        <div id="deals-cards-list" class="space-y-3"></div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: CHELTUIELI & ISTORIC (EXPENSES)                    -->
+      <!-- ========================================================= -->
+      <section id="view-history" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-xs flex items-center justify-between">
+          <div>
+            <h2 id="lbl-hist-title" class="text-base font-extrabold text-slate-900">Cheltuieli înregistrate</h2>
+            <p id="lbl-hist-sub" class="text-xs text-slate-500">Toate sumele sunt convertite automat în moneda principală</p>
+          </div>
+          <button type="button" onclick="openExpenseModal()" id="btn-hist-add"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-xs">
+            + Cheltuială
+          </button>
+        </div>
+
+        <div id="expenses-history-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Subtle Free Web App & Local Privacy Footer Note -->
+      <footer class="pt-2 pb-2 text-center">
+        <p id="footer-web-note" class="text-[11px] text-slate-400 font-medium leading-relaxed">
+          SalariuSmart Web • Datele tale sunt salvate local în browser.
+        </p>
+      </footer>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- BOTTOM NAVIGATION BAR (4 CLEAR TABS)                      -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 flex items-center justify-around z-30">
+      <button type="button" onclick="switchTab('home')" id="nav-home" class="flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition">
+        <span class="text-lg leading-none">🏠</span>
+        <span id="nav-lbl-home" class="text-[10px] font-extrabold">Azi</span>
+      </button>
+
+      <button type="button" onclick="switchTab('plan')" id="nav-plan" class="flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition">
+        <span class="text-lg leading-none">🧮</span>
+        <span id="nav-lbl-plan" class="text-[10px] font-extrabold">Plan</span>
+      </button>
+
+      <button type="button" onclick="openExpenseModal()" class="mx-1 w-12 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center text-2xl font-black shadow-lg -mt-4 border-4 border-slate-50 transition">
+        +
+      </button>
+
+      <button type="button" onclick="switchTab('deals')" id="nav-deals" class="flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition">
+        <span class="text-lg leading-none">🏷️</span>
+        <span id="nav-lbl-deals" class="text-[10px] font-extrabold">Oferte</span>
+      </button>
+
+      <button type="button" onclick="switchTab('history')" id="nav-history" class="flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 transition">
+        <span class="text-lg leading-none">🧾</span>
+        <span id="nav-lbl-history" class="text-[10px] font-extrabold">Istoric</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- QUICK ADD EXPENSE MODAL                                   -->
+    <!-- ========================================================= -->
+    <div id="expenseModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-md bg-white rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-exp-title" class="text-base font-extrabold text-slate-900">Adaugă o cheltuială</h3>
+          <button type="button" onclick="closeExpenseModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <!-- Amount + Currency -->
+        <div class="flex gap-2">
+          <input type="number" id="expAmountInput" inputmode="decimal" placeholder="0.00"
+            class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-2xl font-black text-slate-900 focus:outline-none focus:border-emerald-500" />
+          <select id="expCurrencySelect" class="px-3.5 py-3 rounded-2xl bg-slate-100 border border-slate-200 text-sm font-extrabold text-slate-800">
+            <option value="MDL">MDL</option>
+            <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
+            <option value="RON">RON</option>
+          </select>
+        </div>
+
+        <!-- Select Domain -->
+        <div>
+          <label id="modal-exp-domain-lbl" class="block text-xs font-bold text-slate-600 mb-2">Din ce domeniu scădem?</label>
+          <div id="modal-domain-buttons" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Optional Note -->
+        <div>
+          <input type="text" id="expNoteInput" placeholder="Notiță opțională (ex: Supermarket, benzină)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <button type="button" onclick="saveNewExpense()" id="btn-save-expense"
+          class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md transition">
+          Salvează cheltuiala
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURRENCY RATES & TRANSLATIONS (RO / RU / EN)
+    // =========================================================================
+    const RATES_TO_MDL = {
+      MDL: 1,
+      EUR: 19.5,
+      USD: 17.9,
+      RON: 3.92
+    };
+
+    const I18N = {
+      ro: {
+        headerSub: "Bugetul tău clar",
+        dailyTitle: "Poți cheltui azi",
+        daysLeft: "{n} zile",
+        dayLeftOne: "1 zi",
+        formulaText: "{rem} ÷ {n} zile = {daily}/zi",
+        remainingTotal: "Rămas de cheltuit",
+        spentToday: "Cheltuit azi",
+        salaryMap: "Cum s-a împărțit salariul",
+        legHousing: "Chirie & Rate",
+        legExtras: "Obligatorii",
+        legSavings: "Economii",
+        legSpendable: "De cheltuit",
+        domainsTitle: "Domenii de cheltuieli",
+        editPlanLink: "Modifică planul →",
+        billsTitle: "Plăți fixe ale lunii",
+        billsSub: "Bifează pe măsură ce le achiți",
+        noBillsMsg: "Nu ai adăugat încă chirie, rate sau abonamente.",
+        paidBadge: "Achitat",
+        unpaidBadge: "De plătit",
+        leftLbl: "rămas",
+        perDayLbl: "/ zi",
+        addBtnShort: "+ Adaugă",
+        s1Badge: "1. VENITUL TĂU LUNAR",
+        salaryInputLbl: "Salariul sau venitul primit",
+        periodModeLbl: "Pe câte zile împărțim bugetul?",
+        pm30Days: "30 zile",
+        pmEndMonth: "Final de lună",
+        pmPayday: "Data salariului",
+        nextPaydayLbl: "Alege data următorului salariu:",
+        calcDaysInfo: "Zile active pentru calcul:",
+        s2Badge: "2. CHIRIE SAU RATĂ CREDIT",
+        s2Title: "Ai chirie sau rată la credit?",
+        s2Desc: "Se scad primele din salariu ca să fii sigur că sunt acoperite.",
+        yes: "DA",
+        no: "NU",
+        housingNamePh: "Scrie denumirea (ex: Leasing auto)...",
+        housingAmtPh: "Suma (ex: 300)",
+        noHousingItems: "Selectează varianta din listă, introdu suma și apasă + Adaugă.",
+        s3Badge: "3. ALTE CHELTUIELI OBLIGATORII",
+        s3Title: "Abonamente, utilități sau cursuri?",
+        s3Desc: "Sală, cursuri, internet, facturi comunale sau grădiniță.",
+        extraNeedNamePh: "Scrie denumirea (ex: Asigurare)...",
+        extraNeedAmtPh: "Suma (ex: 800)",
+        noExtraNeeds: "Selectează varianta din listă, introdu suma și apasă + Adaugă.",
+        otherOptionLabel: "Altele (scrie tu)...",
+        afterBillsLbl: "Rămas după chirie, rate și obligații",
+        s4Badge: "4. ECONOMII LA SFÂRȘIT DE LUNĂ",
+        s4Title: "Vrei să pui bani deoparte?",
+        s4Desc: "Suma economisită se protejează automat din bugetul zilnic.",
+        savPercentMode: "Procent (%)",
+        savFixedMode: "Sumă fixă",
+        savPctLbl: "Procent economisit din suma rămasă:",
+        savResultLbl: "Economii planificate + din oferte:",
+        s5Badge: "5. ÎMPĂRȚIRE PE DOMENII",
+        s5Title: "Cum împarți banii de cheltuieli?",
+        netSpendableLbl: "Total de cheltuit",
+        applyPlanBtn: "Vezi bugetul meu zilnic →",
+        histTitle: "Cheltuieli înregistrate",
+        histSub: "Toate sumele sunt convertite automat în moneda principală",
+        histAddBtn: "+ Cheltuială",
+        noExpensesMsg: "Nu ai înregistrat încă cheltuieli. Apasă pe + pentru a adăuga.",
+        navHome: "Azi",
+        navPlan: "Plan",
+        navDeals: "Oferte",
+        navHistory: "Istoric",
+        footerWebNote: "SalariuSmart Web • Versiune gratuită. Datele sunt salvate local în browser.",
+        modalExpTitle: "Adaugă o cheltuială",
+        modalExpDomainLbl: "Din ce domeniu scădem?",
+        expNotePh: "Notiță opțională (ex: Supermarket, benzină)",
+        saveExpBtn: "Salvează cheltuiala",
+        toastSaved: "Salvat cu succes!",
+        toastEnterAmount: "Introdu o sumă validă.",
+        toastEnterName: "Introdu o denumire.",
+        toastDealClaimed: "Ai adăugat {amt} în economiile tale!",
+        dealBannerTag: "Ofertă recomandată",
+        dealBannerSave: "Economisești ~{amt}",
+        dealsPiggyTitle: "Total economii luna aceasta",
+        dealsPiggySub: "Include economiile din plan + reducerile folosite la cumpărături.",
+        customDealTitle: "Ai prins o reducere la magazin? Adaug-o în pușculiță:",
+        customDealNotePh: "Ex: Reducere supermarket",
+        btnAddCustomSaved: "+ Salvează",
+        filterAll: "Toate",
+        useDealBtn: "Folosește & Economisește",
+        dealUsedBadge: "Folosită ✓",
+        promoCodeLbl: "Cod:",
+        domains: {
+          food: { name: "Mâncare & Zilnic", desc: "Supermarket, piață, prânz, cafea", icon: "🛒" },
+          home: { name: "Casă & Nevoi", desc: "Produse casnice, farmacie, igienă", icon: "🧴" },
+          transport: { name: "Transport & Mașină", desc: "Combustibil, taxi, transport public", icon: "⛽" },
+          leisure: { name: "Timp liber & Personal", desc: "Haine, ieșiri în oraș, cadouri", icon: "🎁" }
+        },
+        housingPresets: [
+          { icon: "🏠", name: "Chirie" },
+          { icon: "🏦", name: "Rată credit" },
+          { icon: "🏢", name: "Ipotecă" }
+        ],
+        extraPresets: [
+          { icon: "🏋️", name: "Abonament sală" },
+          { icon: "⚡", name: "Comunale" },
+          { icon: "📱", name: "Abonament telefon" },
+          { icon: "🌐", name: "Internet / TV" },
+          { icon: "📚", name: "Cursuri" },
+          { icon: "🧸", name: "Grădiniță / Școală" }
+        ],
+        dealsCatalog: [
+          {
+            id: "d1",
+            domain: "food",
+            partner: "Supermarket Partener",
+            badge: "-15%",
+            title: "Reducere 15% la coșul săptămânal de produse de bază",
+            desc: "Valabil la lactate, legume, carne și produse de panificație la cumpărături de peste 500 MDL.",
+            code: "SMARTFOOD15",
+            saveMdl: 120
+          },
+          {
+            id: "d2",
+            domain: "transport",
+            partner: "Benzinărie Parteneră",
+            badge: "-1.5 MDL/L",
+            title: "Reducere 1.50 MDL pe litru la alimentare plin",
+            desc: "Scanează codul la casă pentru benzină sau motorină în weekend.",
+            code: "FUELSMART",
+            saveMdl: 75
+          },
+          {
+            id: "d3",
+            domain: "home",
+            partner: "Farmacie & Îngrijire",
+            badge: "-20%",
+            title: "20% reducere la vitamine și produse de igienă",
+            desc: "Economisește la produsele lunare pentru casă și sănătate.",
+            code: "HOME20",
+            saveMdl: 90
+          },
+          {
+            id: "d4",
+            domain: "leisure",
+            partner: "Fitness & Cursuri Online",
+            badge: "-25%",
+            title: "Prima lună cu 25% reducere la abonament sală sau cursuri",
+            desc: "Ofertă specială pentru utilizatorii SalariuSmart.",
+            code: "FITSMART25",
+            saveMdl: 150
+          }
+        ]
+      },
+      ru: {
+        headerSub: "Твой понятный бюджет",
+        dailyTitle: "Можно потратить сегодня",
+        daysLeft: "{n} дн.",
+        dayLeftOne: "1 день",
+        formulaText: "{rem} ÷ {n} дн. = {daily}/день",
+        remainingTotal: "Осталось на расходы",
+        spentToday: "Потрачено сегодня",
+        salaryMap: "Как распределилась зарплата",
+        legHousing: "Аренда и кредиты",
+        legExtras: "Обязательные",
+        legSavings: "Накопления",
+        legSpendable: "На расходы",
+        domainsTitle: "Сферы расходов",
+        editPlanLink: "Изменить план →",
+        billsTitle: "Обязательные платежи месяца",
+        billsSub: "Отмечайте по мере оплаты",
+        noBillsMsg: "Вы ещё не добавили аренду, кредиты или подписки.",
+        paidBadge: "Оплачено",
+        unpaidBadge: "К оплате",
+        leftLbl: "осталось",
+        perDayLbl: "/ день",
+        addBtnShort: "+ Добавить",
+        s1Badge: "1. ВАШ МЕСЯЧНЫЙ ДОХОД",
+        salaryInputLbl: "Полученная зарплата или доход",
+        periodModeLbl: "На сколько дней делим бюджет?",
+        pm30Days: "30 дней",
+        pmEndMonth: "До конца месяца",
+        pmPayday: "Дата зарплаты",
+        nextPaydayLbl: "Выберите дату следующей зарплаты:",
+        calcDaysInfo: "Дней для расчёта:",
+        s2Badge: "2. АРЕНДА ИЛИ КРЕДИТ",
+        s2Title: "Есть аренда жилья или кредит?",
+        s2Desc: "Вычитаются первыми из зарплаты, чтобы точно хватило.",
+        yes: "ДА",
+        no: "НЕТ",
+        housingNamePh: "Введите название (напр: Автолизинг)...",
+        housingAmtPh: "Сумма (напр: 300)",
+        noHousingItems: "Выберите вариант из списка, введите сумму и нажмите + Добавить.",
+        s3Badge: "3. ДРУГИЕ ОБЯЗАТЕЛЬНЫЕ ПЛАТЕЖИ",
+        s3Title: "Подписки, коммуналка или курсы?",
+        s3Desc: "Зал, курсы, интернет, коммунальные услуги или садик.",
+        extraNeedNamePh: "Введите название (напр: Страховка)...",
+        extraNeedAmtPh: "Сумма (напр: 800)",
+        noExtraNeeds: "Выберите вариант из списка, введите сумму и нажмите + Добавить.",
+        otherOptionLabel: "Другое (ввести вручную)...",
+        afterBillsLbl: "Остаток после аренды, кредитов и счетов",
+        s4Badge: "4. НАКОПЛЕНИЯ В КОНЦЕ МЕСЯЦА",
+        s4Title: "Хотите отложить деньги?",
+        s4Desc: "Сумма накоплений автоматически защищена от трат.",
+        savPercentMode: "Процент (%)",
+        savFixedMode: "Фикс. сумма",
+        savPctLbl: "Процент накоплений от остатка:",
+        savResultLbl: "Накопления по плану + со скидок:",
+        s5Badge: "5. РАСПРЕДЕЛЕНИЕ ПО СФЕРАМ",
+        s5Title: "Как распределить деньги на траты?",
+        netSpendableLbl: "Всего на расходы",
+        applyPlanBtn: "Посмотреть дневной бюджет →",
+        histTitle: "Записанные расходы",
+        histSub: "Все суммы автоматически переводятся в основную валюту",
+        histAddBtn: "+ Расход",
+        noExpensesMsg: "Расходов пока нет. Нажмите +, чтобы добавить.",
+        navHome: "Сегодня",
+        navPlan: "План",
+        navDeals: "Скидки",
+        navHistory: "История",
+        footerWebNote: "SalariuSmart Web • Бесплатная версия. Данные хранятся локально в браузере.",
+        modalExpTitle: "Добавить расход",
+        modalExpDomainLbl: "Из какой сферы вычесть?",
+        expNotePh: "Заметка (напр: Супермаркет, бензин)",
+        saveExpBtn: "Сохранить расход",
+        toastSaved: "Успешно сохранено!",
+        toastEnterAmount: "Введите корректную сумму.",
+        toastEnterName: "Введите название.",
+        toastDealClaimed: "Вы добавили {amt} в ваши накопления!",
+        dealBannerTag: "Выгодное предложение",
+        dealBannerSave: "Экономия ~{amt}",
+        dealsPiggyTitle: "Всего накоплено за месяц",
+        dealsPiggySub: "Включает накопления по плану + экономию со скидок.",
+        customDealTitle: "Сэкономили по акции в магазине? Добавьте в копилку:",
+        customDealNotePh: "Напр: Скидка в супермаркете",
+        btnAddCustomSaved: "+ В копилку",
+        filterAll: "Все",
+        useDealBtn: "Использовать и сохранить",
+        dealUsedBadge: "Использовано ✓",
+        promoCodeLbl: "Код:",
+        domains: {
+          food: { name: "Еда и продукты", desc: "Супермаркет, рынок, обеды, кофе", icon: "🛒" },
+          home: { name: "Дом и быт", desc: "Хозтовары, аптека, гигиена", icon: "🧴" },
+          transport: { name: "Транспорт и авто", desc: "Топливо, такси, общественный транспорт", icon: "⛽" },
+          leisure: { name: "Досуг и личное", desc: "Одежда, кафе, подарки", icon: "🎁" }
+        },
+        housingPresets: [
+          { icon: "🏠", name: "Аренда" },
+          { icon: "🏦", name: "Платёж по кредиту" },
+          { icon: "🏢", name: "Ипотека" }
+        ],
+        extraPresets: [
+          { icon: "🏋️", name: "Абонемент в зал" },
+          { icon: "⚡", name: "Коммунальные услуги" },
+          { icon: "📱", name: "Абонемент телефон" },
+          { icon: "🌐", name: "Интернет / ТВ" },
+          { icon: "📚", name: "Курсы" },
+          { icon: "🧸", name: "Садик / Школа" }
+        ],
+        dealsCatalog: [
+          {
+            id: "d1",
+            domain: "food",
+            partner: "Супермаркет Партнёр",
+            badge: "-15%",
+            title: "Скидка 15% на недельную корзину базовых продуктов",
+            desc: "Действует на молочные продукты, овощи, мясо и выпечку при покупке от 500 MDL.",
+            code: "SMARTFOOD15",
+            saveMdl: 120
+          },
+          {
+            id: "d2",
+            domain: "transport",
+            partner: "АЗС Партнёр",
+            badge: "-1.5 MDL/Л",
+            title: "Скидка 1.50 MDL с литра при заправке",
+            desc: "Покажите код на кассе при оплате бензина или дизеля в выходные.",
+            code: "FUELSMART",
+            saveMdl: 75
+          },
+          {
+            id: "d3",
+            domain: "home",
+            partner: "Аптека и Уход",
+            badge: "-20%",
+            title: "Скидка 20% на витамины и товары для дома",
+            desc: "Экономьте на ежемесячных покупках для дома и здоровья.",
+            code: "HOME20",
+            saveMdl: 90
+          },
+          {
+            id: "d4",
+            domain: "leisure",
+            partner: "Фитнес и Онлайн-курсы",
+            badge: "-25%",
+            title: "Скидка 25% на первый месяц абонемента в зал или курсы",
+            desc: "Специальное предложение для пользователей SalariuSmart.",
+            code: "FITSMART25",
+            saveMdl: 150
+          }
+        ]
+      },
+      en: {
+        headerSub: "Your clear salary budget",
+        dailyTitle: "Safe to spend today",
+        daysLeft: "{n} days",
+        dayLeftOne: "1 day",
+        formulaText: "{rem} ÷ {n} days = {daily}/day",
+        remainingTotal: "Remaining to spend",
+        spentToday: "Spent today",
+        salaryMap: "How your salary is split",
+        legHousing: "Rent & Loans",
+        legExtras: "Obligatory",
+        legSavings: "Savings",
+        legSpendable: "Spendable",
+        domainsTitle: "Spending domains",
+        editPlanLink: "Edit plan →",
+        billsTitle: "Fixed monthly bills",
+        billsSub: "Check off as you pay them",
+        noBillsMsg: "No rent, loans, or subscriptions added yet.",
+        paidBadge: "Paid",
+        unpaidBadge: "To pay",
+        leftLbl: "left",
+        perDayLbl: "/ day",
+        addBtnShort: "+ Add",
+        s1Badge: "1. YOUR MONTHLY INCOME",
+        salaryInputLbl: "Salary or income received",
+        periodModeLbl: "How many days should we split over?",
+        pm30Days: "30 days",
+        pmEndMonth: "End of month",
+        pmPayday: "Payday date",
+        nextPaydayLbl: "Pick your next payday date:",
+        calcDaysInfo: "Active days for calculation:",
+        s2Badge: "2. RENT OR LOAN INSTALLMENT",
+        s2Title: "Do you pay rent or a loan?",
+        s2Desc: "Deducted first from your salary so they are always covered.",
+        yes: "YES",
+        no: "NO",
+        housingNamePh: "Enter custom name (e.g., Car Lease)...",
+        housingAmtPh: "Amount (e.g., 300)",
+        noHousingItems: "Select an option from the list, enter the amount, and tap + Add.",
+        s3Badge: "3. OTHER OBLIGATORY BILLS",
+        s3Title: "Subscriptions, utilities, or courses?",
+        s3Desc: "Gym, courses, internet, utilities, or childcare.",
+        extraNeedNamePh: "Enter custom name (e.g., Insurance)...",
+        extraNeedAmtPh: "Amount (e.g., 800)",
+        noExtraNeeds: "Select an option from the list, enter the amount, and tap + Add.",
+        otherOptionLabel: "Other (type custom)...",
+        afterBillsLbl: "Left after rent, loans & bills",
+        s4Badge: "4. END-OF-MONTH SAVINGS",
+        s4Title: "Want to save money this month?",
+        s4Desc: "Your savings are protected from daily spending.",
+        savPercentMode: "Percent (%)",
+        savFixedMode: "Fixed amount",
+        savPctLbl: "Percentage saved from remaining:",
+        savResultLbl: "Planned + deal savings:",
+        s5Badge: "5. SPENDING DOMAINS SPLIT",
+        s5Title: "How do you split spending money?",
+        netSpendableLbl: "Total spendable",
+        applyPlanBtn: "See my daily budget →",
+        histTitle: "Recorded expenses",
+        histSub: "All amounts are automatically converted to your main currency",
+        histAddBtn: "+ Expense",
+        noExpensesMsg: "No expenses recorded yet. Tap + to add one.",
+        navHome: "Today",
+        navPlan: "Plan",
+        navDeals: "Deals",
+        navHistory: "History",
+        footerWebNote: "SalariuSmart Web • Free version. Your data is saved locally in your browser.",
+        modalExpTitle: "Add an expense",
+        modalExpDomainLbl: "Which domain to deduct from?",
+        expNotePh: "Optional note (e.g., Groceries, fuel)",
+        saveExpBtn: "Save expense",
+        toastSaved: "Saved successfully!",
+        toastEnterAmount: "Please enter a valid amount.",
+        toastEnterName: "Please enter a name.",
+        toastDealClaimed: "Added {amt} to your savings!",
+        dealBannerTag: "Recommended deal",
+        dealBannerSave: "Save ~{amt}",
+        dealsPiggyTitle: "Total saved this month",
+        dealsPiggySub: "Includes planned savings + discounts used while shopping.",
+        customDealTitle: "Saved money with a store discount? Add it to savings:",
+        customDealNotePh: "E.g., Supermarket discount",
+        btnAddCustomSaved: "+ Save",
+        filterAll: "All",
+        useDealBtn: "Use & Save Money",
+        dealUsedBadge: "Used ✓",
+        promoCodeLbl: "Code:",
+        domains: {
+          food: { name: "Food & Daily", desc: "Supermarket, groceries, lunch, coffee", icon: "🛒" },
+          home: { name: "Home & Essentials", desc: "Household items, pharmacy, hygiene", icon: "🧴" },
+          transport: { name: "Transport & Car", desc: "Fuel, taxi, public transit", icon: "⛽" },
+          leisure: { name: "Leisure & Personal", desc: "Clothes, dining out, gifts", icon: "🎁" }
+        },
+        housingPresets: [
+          { icon: "🏠", name: "Rent" },
+          { icon: "🏦", name: "Loan Installment" },
+          { icon: "🏢", name: "Mortgage" }
+        ],
+        extraPresets: [
+          { icon: "🏋️", name: "Gym Membership" },
+          { icon: "⚡", name: "Utilities" },
+          { icon: "📱", name: "Phone Plan" },
+          { icon: "🌐", name: "Internet / TV" },
+          { icon: "📚", name: "Courses" },
+          { icon: "🧸", name: "Kindergarten / School" }
+        ],
+        dealsCatalog: [
+          {
+            id: "d1",
+            domain: "food",
+            partner: "Partner Supermarket",
+            badge: "-15%",
+            title: "15% off weekly essential groceries basket",
+            desc: "Valid on dairy, vegetables, meat, and bakery on orders over 500 MDL.",
+            code: "SMARTFOOD15",
+            saveMdl: 120
+          },
+          {
+            id: "d2",
+            domain: "transport",
+            partner: "Partner Gas Station",
+            badge: "-1.5 MDL/L",
+            title: "Save 1.50 MDL per liter on weekend refueling",
+            desc: "Scan the code at checkout for petrol or diesel.",
+            code: "FUELSMART",
+            saveMdl: 75
+          },
+          {
+            id: "d3",
+            domain: "home",
+            partner: "Pharmacy & Care",
+            badge: "-20%",
+            title: "20% discount on vitamins and household care",
+            desc: "Cut monthly spending on home and health essentials.",
+            code: "HOME20",
+            saveMdl: 90
+          },
+          {
+            id: "d4",
+            domain: "leisure",
+            partner: "Fitness & Online Courses",
+            badge: "-25%",
+            title: "25% off first month of gym or skill courses",
+            desc: "Exclusive partner perk for SalariuSmart users.",
+            code: "FITSMART25",
+            saveMdl: 150
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "salariusmart_v3_state";
+
+    function getDefaultPayday() {
+      const d = new Date();
+      d.setDate(d.getDate() + 30);
+      return d.toISOString().split("T")[0];
+    }
+
+    function getTodayStr() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    const defaultState = {
+      lang: "ro",
+      activeTab: "home",
+      mainCurrency: "MDL",
+      salary: 16000,
+      periodMode: "30days", // "30days" | "endmonth" | "payday"
+      nextPayday: getDefaultPayday(),
+      hasHousing: true,
+      housingItems: [
+        { id: "h1", icon: "🏠", name: "Chirie apartament", amount: 250, currency: "EUR", paid: false }
+      ],
+      hasExtras: true,
+      extraNeeds: [
+        { id: "e1", icon: "🏋️", name: "Abonament sală", amount: 650, currency: "MDL", paid: false },
+        { id: "e2", icon: "⚡", name: "Comunale & Internet", amount: 1100, currency: "MDL", paid: true }
+      ],
+      wantsSavings: true,
+      savingsMode: "percent", // "percent" | "fixed"
+      savingsPercent: 15,
+      savingsFixed: 1500,
+      claimedDeals: [], // IDs of deals claimed this month
+      extraSavedEntries: [], // { id, note, amountMdl, date }
+      dealsFilter: "all",
+      domainShares: {
+        food: 45,
+        home: 20,
+        transport: 20,
+        leisure: 15
+      },
+      expenses: [
+        { id: "exp1", domain: "food", amount: 240, currency: "MDL", note: "Supermarket", date: getTodayStr() }
+      ]
+    };
+
+    let state = loadState();
+    let selectedModalDomain = "food";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state = {
+        ...JSON.parse(JSON.stringify(defaultState)),
+        lang: state.lang,
+        salary: 0,
+        periodMode: "30days",
+        hasHousing: false,
+        housingItems: [],
+        hasExtras: false,
+        extraNeeds: [],
+        wantsSavings: false,
+        claimedDeals: [],
+        extraSavedEntries: [],
+        expenses: []
+      };
+      saveState();
+      renderAll();
+      showToast(t("toastSaved"));
+    }
+
+    // =========================================================================
+    // 3. HELPERS & CORE FINANCIAL CALCULATIONS
+    // =========================================================================
+    function t(key) {
+      return I18N[state.lang][key] || key;
+    }
+
+    function convert(amount, fromCurr, toCurr) {
+      const val = Number(amount) || 0;
+      const inMdl = val * (RATES_TO_MDL[fromCurr] || 1);
+      return inMdl / (RATES_TO_MDL[toCurr] || 1);
+    }
+
+    function formatMoney(amount, curr = state.mainCurrency) {
+      const rounded = Math.round(Number(amount) || 0);
+      return `${rounded.toLocaleString("ro-RO")} ${curr}`;
+    }
+
+    function getDaysLeft() {
+      const mode = state.periodMode || "30days";
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (mode === "30days") {
+        return 30;
+      }
+
+      if (mode === "endmonth") {
+        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        lastDay.setHours(0, 0, 0, 0);
+        const diff = Math.round((lastDay - today) / (1000 * 60 * 60 * 24)) + 1;
+        return Math.max(1, diff);
+      }
+
+      // mode === "payday"
+      if (!state.nextPayday) return 30;
+      const target = new Date(state.nextPayday + "T00:00:00");
+      if (isNaN(target.getTime())) return 30;
+
+      if (target <= today) {
+        const nextMonthTarget = new Date(today.getFullYear(), today.getMonth() + 1, target.getDate());
+        const diffNext = Math.round((nextMonthTarget - today) / (1000 * 60 * 60 * 24));
+        return Math.max(1, diffNext);
+      }
+
+      const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      return Math.max(1, diffDays);
+    }
+
+    function calculateBudget() {
+      const salary = Math.max(0, Number(state.salary) || 0);
+
+      // Step 2: Housing & Loans
+      const housingTotal = state.hasHousing
+        ? state.housingItems.reduce((sum, item) => sum + convert(item.amount, item.currency, state.mainCurrency), 0)
+        : 0;
+
+      // Step 3: Additional Obligatory Needs
+      const extrasTotal = state.hasExtras
+        ? state.extraNeeds.reduce((sum, item) => sum + convert(item.amount, item.currency, state.mainCurrency), 0)
+        : 0;
+
+      const afterBills = Math.max(0, salary - housingTotal - extrasTotal);
+
+      // Step 4: Planned Savings
+      let plannedSavings = 0;
+      if (state.wantsSavings && afterBills > 0) {
+        if (state.savingsMode === "percent") {
+          plannedSavings = afterBills * ((Number(state.savingsPercent) || 0) / 100);
+        } else {
+          plannedSavings = Math.min(afterBills, Math.max(0, Number(state.savingsFixed) || 0));
+        }
+      }
+
+      // Bonus Savings from Deals & Manual Discounts
+      const dict = I18N[state.lang];
+      const dealsSavedMdl = (state.claimedDeals || []).reduce((sum, dealId) => {
+        const found = dict.dealsCatalog.find(d => d.id === dealId);
+        return sum + (found ? found.saveMdl : 0);
+      }, 0);
+      const customSavedMdl = (state.extraSavedEntries || []).reduce((sum, item) => sum + (Number(item.amountMdl) || 0), 0);
+      const bonusSavingsInMain = convert(dealsSavedMdl + customSavedMdl, "MDL", state.mainCurrency);
+
+      const totalSavings = plannedSavings + bonusSavingsInMain;
+
+      // Step 5: Net Spendable Budget for the period
+      const netSpendable = Math.max(0, afterBills - plannedSavings);
+      const daysLeft = getDaysLeft();
+
+      // Expenses per domain
+      const spentByDomain = { food: 0, home: 0, transport: 0, leisure: 0 };
+      let totalSpent = 0;
+      let spentToday = 0;
+      const todayStr = getTodayStr();
+
+      state.expenses.forEach(exp => {
+        const val = convert(exp.amount, exp.currency, state.mainCurrency);
+        if (spentByDomain[exp.domain] !== undefined) {
+          spentByDomain[exp.domain] += val;
+        }
+        totalSpent += val;
+        if (exp.date === todayStr) {
+          spentToday += val;
+        }
+      });
+
+      const remainingSpendable = Math.max(0, netSpendable - totalSpent);
+      const baseDailyAllowance = remainingSpendable / daysLeft;
+      const dailySafeToSpend = Math.max(0, baseDailyAllowance);
+
+      // Domain breakdown
+      const domains = {};
+      ["food", "home", "transport", "leisure"].forEach(key => {
+        const pct = Number(state.domainShares[key]) || 0;
+        const allocated = netSpendable * (pct / 100);
+        const spent = spentByDomain[key] || 0;
+        const remaining = Math.max(0, allocated - spent);
+        const perDay = remaining / daysLeft;
+        domains[key] = { pct, allocated, spent, remaining, perDay };
+      });
+
+      return {
+        salary,
+        housingTotal,
+        extrasTotal,
+        afterBills,
+        plannedSavings,
+        bonusSavingsInMain,
+        totalSavings,
+        netSpendable,
+        totalSpent,
+        spentToday,
+        remainingSpendable,
+        daysLeft,
+        dailySafeToSpend,
+        domains
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING
+    // =========================================================================
+    function renderAll() {
+      const calc = calculateBudget();
+      applyStaticTranslations();
+      updateLangButtons();
+      updateNavButtons();
+      renderHome(calc);
+      renderPlanner(calc);
+      renderDeals(calc);
+      renderHistory();
+    }
+
+    function applyStaticTranslations() {
+      const dict = I18N[state.lang];
+      document.getElementById("header-subtitle").textContent = dict.headerSub;
+      document.getElementById("lbl-daily-title").textContent = dict.dailyTitle;
+      document.getElementById("lbl-remaining-total").textContent = dict.remainingTotal;
+      document.getElementById("lbl-spent-today").textContent = dict.spentToday;
+      document.getElementById("lbl-salary-map").textContent = dict.salaryMap;
+      document.getElementById("leg-housing").textContent = dict.legHousing;
+      document.getElementById("leg-extras").textContent = dict.legExtras;
+      document.getElementById("leg-savings").textContent = dict.legSavings;
+      document.getElementById("leg-spendable").textContent = dict.legSpendable;
+      document.getElementById("lbl-domains-title").textContent = dict.domainsTitle;
+      document.getElementById("btn-edit-plan-link").textContent = dict.editPlanLink;
+      document.getElementById("lbl-bills-title").textContent = dict.billsTitle;
+      document.getElementById("lbl-bills-sub").textContent = dict.billsSub;
+
+      document.getElementById("lbl-s1-badge").textContent = dict.s1Badge;
+      document.getElementById("lbl-salary-input").textContent = dict.salaryInputLbl;
+      document.getElementById("lbl-period-mode").textContent = dict.periodModeLbl;
+      document.getElementById("pm-30days").textContent = dict.pm30Days;
+      document.getElementById("pm-endmonth").textContent = dict.pmEndMonth;
+      document.getElementById("pm-payday").textContent = dict.pmPayday;
+      document.getElementById("lbl-next-payday").textContent = dict.nextPaydayLbl;
+      document.getElementById("lbl-calc-days-info").textContent = dict.calcDaysInfo;
+
+      document.getElementById("lbl-s2-badge").textContent = dict.s2Badge;
+      document.getElementById("lbl-s2-title").textContent = dict.s2Title;
+      document.getElementById("lbl-s2-desc").textContent = dict.s2Desc;
+      document.getElementById("housingCustomNameInput").placeholder = dict.housingNamePh;
+      document.getElementById("housingAmountInput").placeholder = dict.housingAmtPh;
+      document.getElementById("btn-add-housing").textContent = dict.addBtnShort;
+
+      document.getElementById("lbl-s3-badge").textContent = dict.s3Badge;
+      document.getElementById("lbl-s3-title").textContent = dict.s3Title;
+      document.getElementById("lbl-s3-desc").textContent = dict.s3Desc;
+      document.getElementById("extraNeedCustomNameInput").placeholder = dict.extraNeedNamePh;
+      document.getElementById("extraNeedAmountInput").placeholder = dict.extraNeedAmtPh;
+      document.getElementById("btn-add-extra-need").textContent = dict.addBtnShort;
+
+      document.getElementById("lbl-after-bills").textContent = dict.afterBillsLbl;
+      document.getElementById("lbl-s4-badge").textContent = dict.s4Badge;
+      document.getElementById("lbl-s4-title").textContent = dict.s4Title;
+      document.getElementById("lbl-s4-desc").textContent = dict.s4Desc;
+      document.getElementById("sav-mode-percent").textContent = dict.savPercentMode;
+      document.getElementById("sav-mode-fixed").textContent = dict.savFixedMode;
+      document.getElementById("lbl-sav-pct").textContent = dict.savPctLbl;
+      document.getElementById("lbl-sav-result").textContent = dict.savResultLbl;
+
+      document.getElementById("lbl-s5-badge").textContent = dict.s5Badge;
+      document.getElementById("lbl-s5-title").textContent = dict.s5Title;
+      document.getElementById("lbl-net-spendable").textContent = dict.netSpendableLbl;
+      document.getElementById("btn-apply-plan").textContent = dict.applyPlanBtn;
+
+      document.getElementById("lbl-deals-piggy-title").textContent = dict.dealsPiggyTitle;
+      document.getElementById("lbl-deals-piggy-sub").textContent = dict.dealsPiggySub;
+      document.getElementById("lbl-custom-deal-title").textContent = dict.customDealTitle;
+      document.getElementById("customDealNoteInput").placeholder = dict.customDealNotePh;
+      document.getElementById("btn-add-custom-saved").textContent = dict.btnAddCustomSaved;
+
+      document.getElementById("lbl-hist-title").textContent = dict.histTitle;
+      document.getElementById("lbl-hist-sub").textContent = dict.histSub;
+      document.getElementById("btn-hist-add").textContent = dict.histAddBtn;
+
+      document.getElementById("nav-lbl-home").textContent = dict.navHome;
+      document.getElementById("nav-lbl-plan").textContent = dict.navPlan;
+      document.getElementById("nav-lbl-deals").textContent = dict.navDeals;
+      document.getElementById("nav-lbl-history").textContent = dict.navHistory;
+      document.getElementById("footer-web-note").textContent = dict.footerWebNote;
+
+      document.getElementById("modal-exp-title").textContent = dict.modalExpTitle;
+      document.getElementById("modal-exp-domain-lbl").textContent = dict.modalExpDomainLbl;
+      document.getElementById("expNoteInput").placeholder = dict.expNotePh;
+      document.getElementById("btn-save-expense").textContent = dict.saveExpBtn;
+    }
+
+    function updateLangButtons() {
+      ["ro", "ru", "en"].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (state.lang === code) {
+          btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-slate-900 shadow-xs";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-800";
+        }
+      });
+    }
+
+    function updateNavButtons() {
+      ["home", "plan", "deals", "history"].forEach(tab => {
+        const btn = document.getElementById(`nav-${tab}`);
+        const view = document.getElementById(`view-${tab}`);
+        if (state.activeTab === tab) {
+          btn.className = "flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-emerald-700 bg-emerald-50/90";
+          view.classList.remove("hidden");
+        } else {
+          btn.className = "flex-1 py-1.5 rounded-2xl flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700";
+          view.classList.add("hidden");
+        }
+      });
+    }
+
+    function renderHome(calc) {
+      const dict = I18N[state.lang];
+
+      document.getElementById("val-daily-budget").textContent = Math.round(calc.dailySafeToSpend).toLocaleString("ro-RO");
+      document.getElementById("val-daily-curr").textContent = state.mainCurrency;
+      document.getElementById("badge-days-left").textContent = calc.daysLeft === 1
+        ? dict.dayLeftOne
+        : dict.daysLeft.replace("{n}", calc.daysLeft);
+
+      document.getElementById("val-formula-text").textContent = dict.formulaText
+        .replace("{rem}", formatMoney(calc.remainingSpendable))
+        .replace("{n}", calc.daysLeft)
+        .replace("{daily}", formatMoney(calc.dailySafeToSpend));
+
+      document.getElementById("val-remaining-total").textContent = formatMoney(calc.remainingSpendable);
+      document.getElementById("val-spent-today").textContent = formatMoney(calc.spentToday);
+
+      // Recommended deal banner
+      const firstUnclaimed = dict.dealsCatalog.find(d => !(state.claimedDeals || []).includes(d.id)) || dict.dealsCatalog[0];
+      if (firstUnclaimed) {
+        const saveConverted = convert(firstUnclaimed.saveMdl, "MDL", state.mainCurrency);
+        document.getElementById("home-deal-tag").textContent = dict.dealBannerTag;
+        document.getElementById("home-deal-title").textContent = firstUnclaimed.title;
+        document.getElementById("home-deal-sub").textContent = dict.dealBannerSave.replace("{amt}", formatMoney(saveConverted));
+      }
+
+      // Salary Map Stacked Bar
+      document.getElementById("val-total-salary-badge").textContent = formatMoney(calc.salary);
+      document.getElementById("val-leg-housing").textContent = formatMoney(calc.housingTotal);
+      document.getElementById("val-leg-extras").textContent = formatMoney(calc.extrasTotal);
+      document.getElementById("val-leg-savings").textContent = formatMoney(calc.totalSavings);
+      document.getElementById("val-leg-spendable").textContent = formatMoney(calc.netSpendable);
+
+      const barEl = document.getElementById("salary-stacked-bar");
+      if (calc.salary <= 0) {
+        barEl.innerHTML = `<div class="w-full h-full bg-slate-200"></div>`;
+      } else {
+        const pH = (calc.housingTotal / calc.salary) * 100;
+        const pE = (calc.extrasTotal / calc.salary) * 100;
+        const pS = (calc.plannedSavings / calc.salary) * 100;
+        const pN = Math.max(0, 100 - pH - pE - pS);
+        barEl.innerHTML = `
+          <div style="width:${pH}%" class="bg-amber-500 h-full"></div>
+          <div style="width:${pE}%" class="bg-indigo-500 h-full"></div>
+          <div style="width:${pS}%" class="bg-emerald-500 h-full"></div>
+          <div style="width:${pN}%" class="bg-sky-500 h-full"></div>
+        `;
+      }
+
+      // 4 Spending Domain Cards
+      const container = document.getElementById("domains-cards-container");
+      const domainColors = {
+        food: "bg-emerald-500",
+        home: "bg-sky-500",
+        transport: "bg-amber-500",
+        leisure: "bg-purple-500"
+      };
+
+      container.innerHTML = ["food", "home", "transport", "leisure"].map(key => {
+        const dMeta = dict.domains[key];
+        const dData = calc.domains[key];
+        const usedPct = dData.allocated > 0 ? Math.min(100, (dData.spent / dData.allocated) * 100) : 0;
+
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-xl shrink-0">
+                  ${dMeta.icon}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-slate-900 truncate">${dMeta.name}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${dMeta.desc}</div>
+                </div>
+              </div>
+              <button type="button" onclick="openExpenseModal('${key}')"
+                class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition">
+                ${dict.addBtnShort}
+              </button>
+            </div>
+
+            <div class="flex items-baseline justify-between pt-1">
+              <div>
+                <span class="text-lg font-black text-slate-900">${formatMoney(dData.remaining)}</span>
+                <span class="text-[11px] text-slate-500 font-semibold ml-1">${dict.leftLbl}</span>
+              </div>
+              <div class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg">
+                ${formatMoney(dData.perDay)} ${dict.perDayLbl}
+              </div>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div style="width:${100 - usedPct}%" class="h-full ${domainColors[key]} rounded-full transition-all"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Fixed Monthly Bills Checklist
+      const allBills = [
+        ...(state.hasHousing ? state.housingItems.map(x => ({ ...x, group: "housing" })) : []),
+        ...(state.hasExtras ? state.extraNeeds.map(x => ({ ...x, group: "extras" })) : [])
+      ];
+
+      const paidCount = allBills.filter(b => b.paid).length;
+      document.getElementById("val-bills-progress").textContent = `${paidCount}/${allBills.length}`;
+
+      const billsEl = document.getElementById("bills-checklist");
+      if (allBills.length === 0) {
+        billsEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">${dict.noBillsMsg}</div>`;
+      } else {
+        billsEl.innerHTML = allBills.map(bill => {
+          const valMain = convert(bill.amount, bill.currency, state.mainCurrency);
+          return `
+            <div onclick="toggleBillPaid('${bill.group}', '${bill.id}')" class="py-3 flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-black transition ${bill.paid ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'}">
+                  ${bill.paid ? '✓' : ''}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold ${bill.paid ? 'line-through text-slate-400' : 'text-slate-900'} truncate">
+                    ${bill.icon || '📌'} ${escapeHtml(bill.name)}
+                  </div>
+                  <div class="text-[10px] font-semibold ${bill.paid ? 'text-emerald-600' : 'text-amber-600'}">
+                    ${bill.paid ? dict.paidBadge : dict.unpaidBadge}
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-extrabold text-slate-900">${formatMoney(valMain)}</div>
+                ${bill.currency !== state.mainCurrency ? `<div class="text-[10px] text-slate-400">${bill.amount} ${bill.currency}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderPlanner(calc) {
+      const dict = I18N[state.lang];
+
+      // Step 1 Inputs
+      const salInput = document.getElementById("salaryInput");
+      if (document.activeElement !== salInput) {
+        salInput.value = state.salary || "";
+      }
+      document.getElementById("mainCurrencySelect").value = state.mainCurrency;
+      document.getElementById("nextPaydayInput").value = state.nextPayday || getDefaultPayday();
+
+      ["30days", "endmonth", "payday"].forEach(m => {
+        const btn = document.getElementById(`pm-${m}`);
+        if ((state.periodMode || "30days") === m) {
+          btn.className = "py-2 px-2 rounded-xl text-[11px] font-extrabold transition bg-white text-slate-900 shadow-xs";
+        } else {
+          btn.className = "py-2 px-2 rounded-xl text-[11px] font-bold transition text-slate-500 hover:text-slate-800";
+        }
+      });
+
+      const periodDateWrap = document.getElementById("paydayDatePickerWrap");
+      if ((state.periodMode || "30days") === "payday") {
+        periodDateWrap.classList.remove("hidden");
+      } else {
+        periodDateWrap.classList.add("hidden");
+      }
+
+      document.getElementById("planPeriodDaysBadge").textContent = calc.daysLeft === 1
+        ? dict.dayLeftOne
+        : dict.daysLeft.replace("{n}", calc.daysLeft);
+
+      // Step 2: Housing / Loan Selector
+      const housingToggleBtn = document.getElementById("toggleHousingBtn");
+      const housingBody = document.getElementById("housingSectionBody");
+      if (state.hasHousing) {
+        housingToggleBtn.textContent = dict.yes;
+        housingToggleBtn.className = "shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border bg-amber-500 border-amber-500 text-slate-950";
+        housingBody.classList.remove("hidden");
+      } else {
+        housingToggleBtn.textContent = dict.no;
+        housingToggleBtn.className = "shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border bg-slate-100 border-slate-200 text-slate-500";
+        housingBody.classList.add("hidden");
+      }
+
+      const housingSelect = document.getElementById("housingTypeSelect");
+      const prevHousingIdx = housingSelect.value || "0";
+      housingSelect.innerHTML = [
+        ...dict.housingPresets.map((p, idx) => `<option value="${idx}">${p.icon} ${p.name}</option>`),
+        `<option value="other">✏️ ${dict.otherOptionLabel}</option>`
+      ].join("");
+      housingSelect.value = prevHousingIdx;
+      onHousingTypeChange();
+
+      const housingListEl = document.getElementById("housingItemsList");
+      if (!state.housingItems || state.housingItems.length === 0) {
+        housingListEl.innerHTML = `<div class="p-3.5 text-center text-xs text-slate-400">${dict.noHousingItems}</div>`;
+      } else {
+        housingListEl.innerHTML = state.housingItems.map(item => {
+          const valMain = convert(item.amount, item.currency, state.mainCurrency);
+          return `
+            <div class="px-3.5 py-3 bg-white flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-slate-800 truncate">${item.icon || "🏠"} ${escapeHtml(item.name)}</span>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="font-extrabold text-amber-700">${formatMoney(valMain)}</span>
+                <button type="button" onclick="removeHousingItem('${item.id}')" class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 font-bold">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Step 3: Other Obligatory Bills Selector
+      const extrasToggleBtn = document.getElementById("toggleExtrasBtn");
+      const extrasBody = document.getElementById("extrasSectionBody");
+      if (state.hasExtras) {
+        extrasToggleBtn.textContent = dict.yes;
+        extrasToggleBtn.className = "shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border bg-indigo-600 border-indigo-600 text-white";
+        extrasBody.classList.remove("hidden");
+      } else {
+        extrasToggleBtn.textContent = dict.no;
+        extrasToggleBtn.className = "shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border bg-slate-100 border-slate-200 text-slate-500";
+        extrasBody.classList.add("hidden");
+      }
+
+      const extraSelect = document.getElementById("extraNeedTypeSelect");
+      const prevExtraIdx = extraSelect.value || "0";
+      extraSelect.innerHTML = [
+        ...dict.extraPresets.map((p, idx) => `<option value="${idx}">${p.icon} ${p.name}</option>`),
+        `<option value="other">✏️ ${dict.otherOptionLabel}</option>`
+      ].join("");
+      extraSelect.value = prevExtraIdx;
+      onExtraTypeChange();
+
+      const extraListEl = document.getElementById("extraNeedsList");
+      if (!state.extraNeeds || state.extraNeeds.length === 0) {
+        extraListEl.innerHTML = `<div class="p-3.5 text-center text-xs text-slate-400">${dict.noExtraNeeds}</div>`;
+      } else {
+        extraListEl.innerHTML = state.extraNeeds.map(item => {
+          const valMain = convert(item.amount, item.currency, state.mainCurrency);
+          return `
+            <div class="px-3.5 py-3 bg-white flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-slate-800 truncate">${item.icon || "📌"} ${escapeHtml(item.name)}</span>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="font-extrabold text-indigo-700">${formatMoney(valMain)}</span>
+                <button type="button" onclick="removeExtraNeedItem('${item.id}')" class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 font-bold">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Subtotal Banner
+      document.getElementById("val-after-bills").textContent = formatMoney(calc.afterBills);
+      document.getElementById("val-after-bills-sub").textContent =
+        `${Math.round(calc.salary)} - ${Math.round(calc.housingTotal + calc.extrasTotal)} = ${Math.round(calc.afterBills)} ${state.mainCurrency}`;
+
+      // Step 4: Savings
+      const savToggleBtn = document.getElementById("toggleSavingsBtn");
+      const savBody = document.getElementById("savingsSectionBody");
+      if (state.wantsSavings) {
+        savToggleBtn.textContent = dict.yes;
+        savToggleBtn.className = "shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border bg-emerald-600 border-emerald-600 text-white";
+        savBody.classList.remove("hidden");
+      } else {
+        savToggleBtn.textContent = dict.no;
+        savToggleBtn.className = "shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold transition border bg-slate-100 border-slate-200 text-slate-500";
+        savBody.classList.add("hidden");
+      }
+
+      const pctModeBtn = document.getElementById("sav-mode-percent");
+      const fixModeBtn = document.getElementById("sav-mode-fixed");
+      if (state.savingsMode === "percent") {
+        pctModeBtn.className = "py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs";
+        fixModeBtn.className = "py-1.5 rounded-lg text-xs font-bold text-slate-500";
+        document.getElementById("savingsPercentBox").classList.remove("hidden");
+        document.getElementById("savingsFixedBox").classList.add("hidden");
+      } else {
+        fixModeBtn.className = "py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs";
+        pctModeBtn.className = "py-1.5 rounded-lg text-xs font-bold text-slate-500";
+        document.getElementById("savingsFixedBox").classList.remove("hidden");
+        document.getElementById("savingsPercentBox").classList.add("hidden");
+      }
+
+      document.getElementById("savingsPercentRange").value = state.savingsPercent;
+      document.getElementById("val-sav-pct").textContent = `${state.savingsPercent}%`;
+      const fixInput = document.getElementById("savingsFixedInput");
+      if (document.activeElement !== fixInput) {
+        fixInput.value = state.savingsFixed || "";
+      }
+      document.getElementById("val-sav-result").textContent = formatMoney(calc.totalSavings);
+
+      // Step 5: Domain Sliders
+      document.getElementById("val-net-spendable").textContent = formatMoney(calc.netSpendable);
+      const slidersEl = document.getElementById("domain-sliders-list");
+      slidersEl.innerHTML = ["food", "home", "transport", "leisure"].map(key => {
+        const dMeta = dict.domains[key];
+        const pct = state.domainShares[key];
+        const amount = calc.netSpendable * (pct / 100);
+        const daily = amount / calc.daysLeft;
+
+        return `
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-slate-800">${dMeta.icon} ${dMeta.name}</span>
+              <span class="font-black text-slate-900">${pct}% (${formatMoney(amount)})</span>
+            </div>
+            <input type="range" min="5" max="80" step="5" value="${pct}"
+              oninput="adjustDomainShare('${key}', this.value)"
+              class="w-full" />
+            <div class="text-[11px] text-slate-500 font-medium text-right">
+              ≈ ${formatMoney(daily)} ${dict.perDayLbl}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDeals(calc) {
+      const dict = I18N[state.lang];
+      document.getElementById("val-deals-total-savings").textContent = formatMoney(calc.totalSavings);
+
+      // Filter pills
+      const filters = ["all", "food", "transport", "home", "leisure"];
+      document.getElementById("deals-filter-pills").innerHTML = filters.map(f => {
+        const label = f === "all" ? dict.filterAll : `${dict.domains[f].icon} ${dict.domains[f].name}`;
+        const active = (state.dealsFilter || "all") === f;
+        return `
+          <button type="button" onclick="setDealsFilter('${f}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition border ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">
+            ${label}
+          </button>
+        `;
+      }).join("");
+
+      const filteredDeals = dict.dealsCatalog.filter(d => (state.dealsFilter || "all") === "all" || d.domain === state.dealsFilter);
+      document.getElementById("deals-cards-list").innerHTML = filteredDeals.map(deal => {
+        const isClaimed = (state.claimedDeals || []).includes(deal.id);
+        const saveConverted = convert(deal.saveMdl, "MDL", state.mainCurrency);
+        const dMeta = dict.domains[deal.domain];
+
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-black">${deal.badge}</span>
+                <span class="text-xs font-bold text-slate-500">${dMeta.icon} ${deal.partner}</span>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-700">~${formatMoney(saveConverted)}</span>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">${deal.title}</h3>
+              <p class="text-xs text-slate-500 mt-1">${deal.desc}</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+                ${dict.promoCodeLbl} <span class="font-black text-slate-900">${deal.code}</span>
+              </div>
+
+              <button type="button" onclick="claimDeal('${deal.id}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${isClaimed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs'}">
+                ${isClaimed ? dict.dealUsedBadge : dict.useDealBtn}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHistory() {
+      const dict = I18N[state.lang];
+      const listEl = document.getElementById("expenses-history-list");
+
+      if (!state.expenses || state.expenses.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-3xl border border-slate-200/90 p-8 text-center text-xs text-slate-400">${dict.noExpensesMsg}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = [...state.expenses].reverse().map(exp => {
+        const dMeta = dict.domains[exp.domain] || dict.domains.food;
+        const valMain = convert(exp.amount, exp.currency, state.mainCurrency);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 flex items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-lg shrink-0">
+                ${dMeta.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(exp.note || dMeta.name)}</div>
+                <div class="text-[11px] text-slate-500">${dMeta.name} • ${exp.date}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="text-right">
+                <div class="text-xs font-black text-rose-600">-${formatMoney(valMain)}</div>
+                ${exp.currency !== state.mainCurrency ? `<div class="text-[10px] text-slate-400">${exp.amount} ${exp.currency}</div>` : ''}
+              </div>
+              <button type="button" onclick="deleteExpense('${exp.id}')" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600 text-xs font-bold">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. USER INTERACTIONS & HANDLERS
+    // =========================================================================
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function onSalaryChange() {
+      state.salary = Math.max(0, parseFloat(document.getElementById("salaryInput").value) || 0);
+      saveState();
+      renderAll();
+    }
+
+    function onCurrencyChange() {
+      state.mainCurrency = document.getElementById("mainCurrencySelect").value;
+      saveState();
+      renderAll();
+    }
+
+    function setPeriodMode(mode) {
+      state.periodMode = mode;
+      saveState();
+      renderAll();
+    }
+
+    function onPaydayChange() {
+      state.nextPayday = document.getElementById("nextPaydayInput").value;
+      saveState();
+      renderAll();
+    }
+
+    function toggleHasHousing() {
+      state.hasHousing = !state.hasHousing;
+      saveState();
+      renderAll();
+    }
+
+    function onHousingTypeChange() {
+      const sel = document.getElementById("housingTypeSelect");
+      const customInput = document.getElementById("housingCustomNameInput");
+      if (sel.value === "other") {
+        customInput.classList.remove("hidden");
+      } else {
+        customInput.classList.add("hidden");
+      }
+    }
+
+    function addHousingItem() {
+      const dict = I18N[state.lang];
+      const sel = document.getElementById("housingTypeSelect");
+      const customEl = document.getElementById("housingCustomNameInput");
+      const amtEl = document.getElementById("housingAmountInput");
+      const currEl = document.getElementById("housingCurrencySelect");
+
+      let name = "";
+      let icon = "🏠";
+      if (sel.value === "other") {
+        name = customEl.value.trim();
+        if (!name) return showToast(t("toastEnterName"));
+      } else {
+        const preset = dict.housingPresets[Number(sel.value)] || dict.housingPresets[0];
+        name = preset.name;
+        icon = preset.icon;
+      }
+
+      const amount = parseFloat(amtEl.value);
+      const currency = currEl.value;
+      if (!amount || amount <= 0) return showToast(t("toastEnterAmount"));
+
+      state.hasHousing = true;
+      state.housingItems.push({
+        id: "h_" + Date.now(),
+        icon,
+        name,
+        amount,
+        currency,
+        paid: false
+      });
+
+      customEl.value = "";
+      amtEl.value = "";
+
+      saveState();
+      renderAll();
+      showToast(t("toastSaved"));
+    }
+
+    function removeHousingItem(id) {
+      state.housingItems = state.housingItems.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleHasExtras() {
+      state.hasExtras = !state.hasExtras;
+      saveState();
+      renderAll();
+    }
+
+    function onExtraTypeChange() {
+      const sel = document.getElementById("extraNeedTypeSelect");
+      const customInput = document.getElementById("extraNeedCustomNameInput");
+      if (sel.value === "other") {
+        customInput.classList.remove("hidden");
+      } else {
+        customInput.classList.add("hidden");
+      }
+    }
+
+    function addExtraNeedItem() {
+      const dict = I18N[state.lang];
+      const sel = document.getElementById("extraNeedTypeSelect");
+      const customEl = document.getElementById("extraNeedCustomNameInput");
+      const amtEl = document.getElementById("extraNeedAmountInput");
+      const currEl = document.getElementById("extraNeedCurrencySelect");
+
+      let name = "";
+      let icon = "📌";
+      if (sel.value === "other") {
+        name = customEl.value.trim();
+        if (!name) return showToast(t("toastEnterName"));
+      } else {
+        const preset = dict.extraPresets[Number(sel.value)] || dict.extraPresets[0];
+        name = preset.name;
+        icon = preset.icon;
+      }
+
+      const amount = parseFloat(amtEl.value);
+      const currency = currEl.value;
+      if (!amount || amount <= 0) return showToast(t("toastEnterAmount"));
+
+      state.hasExtras = true;
+      state.extraNeeds.push({
+        id: "e_" + Date.now(),
+        icon,
+        name,
+        amount,
+        currency,
+        paid: false
+      });
+
+      customEl.value = "";
+      amtEl.value = "";
+
+      saveState();
+      renderAll();
+      showToast(t("toastSaved"));
+    }
+
+    function removeExtraNeedItem(id) {
+      state.extraNeeds = state.extraNeeds.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleBillPaid(group, id) {
+      const list = group === "housing" ? state.housingItems : state.extraNeeds;
+      const item = list.find(x => x.id === id);
+      if (item) {
+        item.paid = !item.paid;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function toggleWantsSavings() {
+      state.wantsSavings = !state.wantsSavings;
+      saveState();
+      renderAll();
+    }
+
+    function setSavingsMode(mode) {
+      state.savingsMode = mode;
+      saveState();
+      renderAll();
+    }
+
+    function onSavingsPercentChange() {
+      state.savingsPercent = Number(document.getElementById("savingsPercentRange").value) || 0;
+      saveState();
+      renderAll();
+    }
+
+    function onSavingsFixedChange() {
+      state.savingsFixed = Math.max(0, parseFloat(document.getElementById("savingsFixedInput").value) || 0);
+      saveState();
+      renderAll();
+    }
+
+    function adjustDomainShare(changedKey, newValRaw) {
+      const newVal = Math.max(5, Math.min(80, Number(newValRaw)));
+      const keys = ["food", "home", "transport", "leisure"];
+      const otherKeys = keys.filter(k => k !== changedKey);
+      const remaining = 100 - newVal;
+
+      const currentOtherSum = otherKeys.reduce((s, k) => s + state.domainShares[k], 0);
+      let distributed = 0;
+
+      otherKeys.forEach((k, idx) => {
+        if (idx === otherKeys.length - 1) {
+          state.domainShares[k] = Math.max(0, remaining - distributed);
+        } else {
+          const share = currentOtherSum > 0
+            ? Math.round((state.domainShares[k] / currentOtherSum) * remaining)
+            : Math.round(remaining / otherKeys.length);
+          state.domainShares[k] = share;
+          distributed += share;
+        }
+      });
+
+      state.domainShares[changedKey] = newVal;
+      saveState();
+      renderAll();
+    }
+
+    function setDealsFilter(filter) {
+      state.dealsFilter = filter;
+      saveState();
+      renderAll();
+    }
+
+    function claimDeal(dealId) {
+      const dict = I18N[state.lang];
+      const deal = dict.dealsCatalog.find(d => d.id === dealId);
+      if (!deal) return;
+
+      if (!state.claimedDeals) state.claimedDeals = [];
+      if (!state.claimedDeals.includes(dealId)) {
+        state.claimedDeals.push(dealId);
+        const savedConverted = convert(deal.saveMdl, "MDL", state.mainCurrency);
+        saveState();
+        renderAll();
+        showToast(dict.toastDealClaimed.replace("{amt}", formatMoney(savedConverted)));
+      }
+    }
+
+    function addCustomSavedMoney() {
+      const noteEl = document.getElementById("customDealNoteInput");
+      const amtEl = document.getElementById("customDealAmtInput");
+      const amount = parseFloat(amtEl.value);
+      if (!amount || amount <= 0) return showToast(t("toastEnterAmount"));
+
+      const amountMdl = convert(amount, state.mainCurrency, "MDL");
+      if (!state.extraSavedEntries) state.extraSavedEntries = [];
+      state.extraSavedEntries.push({
+        id: "sav_" + Date.now(),
+        note: noteEl.value.trim() || "Reducere magazin",
+        amountMdl,
+        date: getTodayStr()
+      });
+
+      noteEl.value = "";
+      amtEl.value = "";
+      saveState();
+      renderAll();
+      showToast(t("toastDealClaimed").replace("{amt}", formatMoney(amount)));
+    }
+
+    // Expense Modal
+    function openExpenseModal(domainKey = "food") {
+      selectedModalDomain = domainKey;
+      document.getElementById("expAmountInput").value = "";
+      document.getElementById("expNoteInput").value = "";
+      document.getElementById("expCurrencySelect").value = state.mainCurrency;
+      renderModalDomains();
+      document.getElementById("expenseModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("expAmountInput").focus(), 80);
+    }
+
+    function closeExpenseModal() {
+      document.getElementById("expenseModal").classList.add("hidden");
+    }
+
+    function renderModalDomains() {
+      const dict = I18N[state.lang];
+      document.getElementById("modal-domain-buttons").innerHTML = ["food", "home", "transport", "leisure"].map(key => {
+        const dMeta = dict.domains[key];
+        const active = selectedModalDomain === key;
+        return `
+          <button type="button" onclick="selectModalDomain('${key}')"
+            class="p-3 rounded-2xl border text-left flex items-center gap-2.5 transition ${active ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+            <span class="text-lg">${dMeta.icon}</span>
+            <span class="text-xs font-extrabold leading-tight">${dMeta.name}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectModalDomain(key) {
+      selectedModalDomain = key;
+      renderModalDomains();
+    }
+
+    function saveNewExpense() {
+      const amount = parseFloat(document.getElementById("expAmountInput").value);
+      const currency = document.getElementById("expCurrencySelect").value;
+      const note = document.getElementById("expNoteInput").value.trim();
+
+      if (!amount || amount <= 0) return showToast(t("toastEnterAmount"));
+
+      state.expenses.push({
+        id: "exp_" + Date.now(),
+        domain: selectedModalDomain,
+        amount,
+        currency,
+        note,
+        date: getTodayStr()
+      });
+
+      saveState();
+      closeExpenseModal();
+      renderAll();
+      showToast(t("toastSaved"));
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
