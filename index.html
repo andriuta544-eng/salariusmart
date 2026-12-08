@@ -1046,22 +1046,17 @@
       lang: "ro",
       activeTab: "home",
       mainCurrency: "MDL",
-      salary: 16000,
+      salary: 0,
       periodMode: "30days", // "30days" | "endmonth" | "payday"
       nextPayday: getDefaultPayday(),
-      hasHousing: true,
-      housingItems: [
-        { id: "h1", icon: "🏠", name: "Chirie apartament", amount: 250, currency: "EUR", paid: false }
-      ],
-      hasExtras: true,
-      extraNeeds: [
-        { id: "e1", icon: "🏋️", name: "Abonament sală", amount: 650, currency: "MDL", paid: false },
-        { id: "e2", icon: "⚡", name: "Comunale & Internet", amount: 1100, currency: "MDL", paid: true }
-      ],
-      wantsSavings: true,
+      hasHousing: false,
+      housingItems: [],
+      hasExtras: false,
+      extraNeeds: [],
+      wantsSavings: false,
       savingsMode: "percent", // "percent" | "fixed"
-      savingsPercent: 15,
-      savingsFixed: 1500,
+      savingsPercent: 0,
+      savingsFixed: 0,
       claimedDeals: [], // IDs of deals claimed this month
       extraSavedEntries: [], // { id, note, amountMdl, date }
       dealsFilter: "all",
@@ -1071,9 +1066,7 @@
         transport: 20,
         leisure: 15
       },
-      expenses: [
-        { id: "exp1", domain: "food", amount: 240, currency: "MDL", note: "Supermarket", date: getTodayStr() }
-      ]
+      expenses: []
     };
 
     let state = loadState();
